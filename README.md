@@ -2,9 +2,7 @@
 
 ## Overview
 
-A booking system built with **Preact** and **React Hook Form** for efficient state management and form validation. Features multi-language support (English, Spanish, Portuguese) with dynamic imports and optimized bundle size.
-
-**Bundle Size**: ~28.7 KB gzipped (up from 13 KB with pure web components)
+A booking system built with **Preact**, **React Hook Form**, and **TanStack Query** for efficient state management and form validation. Features multi-language support (English, Spanish, Portuguese) with lazy loading and optimized bundle size.
 
 ## Project Structure
 
@@ -43,11 +41,12 @@ web-components-booking/
 
 ### Technology Stack
 
-- **UI Framework**: Preact 10.28.3 (~4 KB gzipped)
-- **Form Management**: React Hook Form 7.71.1 (~9 KB gzipped)
+- **UI Framework**: Preact 10.28.3
+- **Form Management**: React Hook Form 7.71.1
+- **Data Fetching**: TanStack Query 5.90.20
 - **Build Tool**: Vite 7.3.1
-- **Internationalization**: Custom i18n implementation
-- **Module System**: ES6 modules with Vite bundling
+- **Internationalization**: Custom i18n with dynamic imports (EN preloaded, ES/PT on-demand)
+- **Module System**: ES6 modules with @preact/preset-vite
 
 ### Separation of Concerns
 
@@ -89,34 +88,26 @@ Previous web components only approach was ~13 KB, but lacked form validation fra
 - Industry-standard form validation library
 - Minimal re-renders through performance optimization
 - Built-in error handling and field-level validation
-- Real-time validation feedback
-- Support for complex validation rules
-
-```jsx
-const { register, handleSubmit, errors, watch } = useFormValidation(initialValues);
-```
 
 ### 2. Multi-Language Support (i18n)
 
-- Dynamic language switching without page reload
-- Support for English, Spanish, and Portuguese
+- Dynamic language switching without page reload (English, Spanish, Portuguese)
 - Persistent language preference (localStorage)
-- Translation key-based architecture
+- English preloaded, Spanish/Portuguese loaded on-demand
 - Easy to add new languages
 
 ### 3. Component-Based Architecture
 
 - Preact functional components with hooks
-- Composable, reusable UI components
-- Custom hooks for state management logic
-- Clear separation between UI and business logic
+- Lazy-loaded components for optimal bundle size
+- Custom hooks for state management and business logic
+- Clear separation between UI and data layers
 
 ### 4. Mock Data Integration
 
-- All API calls replaced with mock data in `bookingApi.js`
+- All API calls use mock data in [src/services/bookingApi.js](src/services/bookingApi.js)
 - Network delay simulated (500ms) for realistic testing
-- Easy to switch to real API by updating service layer
-- No external dependencies for data in development
+- Easy to switch to real API endpoints
 
 ### 5. Professional UX
 
@@ -163,21 +154,13 @@ async getAvailableSlots(date, duration = 60) {
 
 ### To Add a New Language
 
-1. Create a new locale file in `src/locales/fr.js`
-2. Export translations following the existing structure
-3. Update `src/i18n.js` to include the new language
-4. The language will be available in the language switcher
+1. Create `src/locales/fr.js` with translations
+2. Update `src/i18n.js` to load the new language
+3. Add to `supportedLanguages` array
 
-## Browser Support
-
-- Modern browsers with ES6+ support
-- Requires dynamic `import()` support
-
-## Trade-offs: Web Components vs Preact + React Hook Form
-
-| Aspect | Web Components Only | Preact + React Hook Form |
+| Aspect | Web Components Only | Preact + React Hook Form + Tanstack |
 | --- | --- | --- |
-| Bundle Size | ~13 KB | ~28.7 KB |
+| Bundle Size | ~13 KB | ~33.8 KB |
 | Initial Load | Faster | Moderate |
 | Developer Experience | Minimal boilerplate | Rich ecosystem, excellent DX |
 | Form Validation | Manual | Automatic with RHF |
@@ -187,3 +170,16 @@ async getAvailableSlots(date, duration = 60) {
 | Framework Flexibility | Native browser APIs | React ecosystem tools |
 
 **Decision**: The Preact + React Hook Form approach was chosen for better developer experience, built-in form validation, and structured state management—trading some bundle size for maintainability and feature completeness.
+
+Key Implementation Details
+
+- **Lazy Loading**: BookingForm and SlotPicker components are lazy-loaded via `BookingFormLazy.jsx` and `SlotPickerLazy.jsx`
+- **TanStack Query**: Used for data fetching and caching
+- **i18n**: English is preloaded at startup, Spanish/Portuguese loaded on-demand when selected
+- **Mock Data**: Services, managers, and time slots are generated with deterministic randomness
+- **Build Optimization**: Vite with terser minification, console logs removed in production
+
+## TODO
+
+- Tailwind
+- shadcn/ui
