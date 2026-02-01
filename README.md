@@ -112,7 +112,6 @@ async getAvailableSlots(date, duration = 60) {
 
 ## Future Enhancements
 
-- Implement i18n support. Extract all the texts into separate module. The app should have EN, ES, PT languages. Load only required language bundle, EN as fallback. Add lang switcher in the footer.
 - Add service worker for offline support
 - Implement state management (e.g., Lit's state management)
 - Add end-to-end tests
