@@ -2,7 +2,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   // Base public path when served in development or production
-  base: './',
+  // Use the repository name for GitHub Pages, or './' for local/other deployments
+  base: process.env.GITHUB_ACTIONS ? '/web-components-booking/' : './',
 
   // Assure JSON files can be imported
   assetsInclude: ['**/*.json'],
