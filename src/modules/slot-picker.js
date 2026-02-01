@@ -114,6 +114,21 @@ const SLOT_PICKER_TEMPLATE = `
       border-color: #fc8181;
     }
 
+    .date-info {
+      margin-top: 0.5rem;
+      padding: 0.5rem;
+      background: #fff5f5;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      color: #c53030;
+      display: none;
+    }
+
+    .date-info.warning {
+      background: #fffaf0;
+      color: #c05621;
+    }
+
     .slots-container {
       max-height: 400px;
       overflow-y: auto;
@@ -224,6 +239,7 @@ const SLOT_PICKER_TEMPLATE = `
         <div class="date-picker">
           <label for="date">Select Date:</label>
           <input type="date" id="date" class="date-input">
+          <div class="date-info" id="dateInfo"></div>
         </div>
 
         <div class="slots-container">
@@ -246,11 +262,13 @@ export class SlotPicker extends HTMLElement {
     this.slots = [];
     this.selectedDate = new Date().toISOString().split('T')[0];
     this.selectedSlot = null;
+    this.availableDates = new Set();
     this.attachShadow({ mode: 'open' });
   }
 
-  connectedCallback() {
+  async connectedCallback() {
     this.render();
+    await this.loadAvailableDates();
     this.setupEventListeners();
     this.loadSlots();
   }
@@ -259,10 +277,61 @@ export class SlotPicker extends HTMLElement {
     this.shadowRoot.innerHTML = SLOT_PICKER_TEMPLATE;
     const dateInput = this.shadowRoot.getElementById('date');
     dateInput.value = this.selectedDate;
-    dateInput.min = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+  }
+
+  /**
+   * Load available dates for the next 60 days
+   */
+  async loadAvailableDates() {
+    try {
+      const today = new Date();
+      const endDate = new Date();
+      endDate.setDate(today.getDate() + 60); // Load 60 days ahead
+
+      const dates = await bookingApi.getAvailableDates(today, endDate, 60);
+      this.availableDates = new Set(dates);
+    } catch (error) {
+      console.error('Error loading available dates:', error);
+    }
+  }
+
+  /**
+   * Validate if the selected date has available slots
+   */
+  validateDateSelection(date) {
+    const dateInfo = this.shadowRoot.getElementById('dateInfo');
+    const today = new Date().toISOString().split('T')[0];
+
+    // Check if date is in the past
+    if (date < today) {
+      dateInfo.textContent = 'Please select today or a future date.';
+      dateInfo.style.display = 'block';
+      dateInfo.classList.remove('warning');
+      return false;
+    }
+
+    // Check if date has available slots
+    if (!this.availableDates.has(date)) {
+      dateInfo.textContent = 'No available slots for this date. Please select another date.';
+      dateInfo.classList.add('warning');
+      dateInfo.style.display = 'block';
+      return false;
+    }
+
+    dateInfo.style.display = 'none';
+    return true;
   }
 
   async loadSlots() {
+    // Validate date before loading
+    if (!this.validateDateSelection(this.selectedDate)) {
+      this.slots = [];
+      this.renderSlots();
+      return;
+    }
+
     try {
       document.getElementById('loading').classList.add('active');
       const response = await bookingApi.getAvailableSlots(this.selectedDate, 60);
@@ -363,6 +432,11 @@ export class SlotPicker extends HTMLElement {
     dateInput.addEventListener('change', (e) => {
       this.selectedDate = e.target.value;
       this.selectedSlot = null;
+
+      // Clear selected slot info when date changes
+      const slotInfo = this.shadowRoot.getElementById('slotInfo');
+      slotInfo.style.display = 'none';
+
       this.loadSlots();
     });
 
