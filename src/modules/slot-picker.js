@@ -9,6 +9,10 @@ import { translate, onLanguageChange } from '../i18n.js';
 
 const SLOT_PICKER_TEMPLATE = `
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     :host {
       display: block;
     }
@@ -16,14 +20,14 @@ const SLOT_PICKER_TEMPLATE = `
     .slot-picker {
       background: white;
       border-radius: 12px;
-      padding: 2rem;
+      padding: 1rem;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
       height: 100%;
     }
 
     .accordion-header {
       color: #2d3748;
-      font-size: 1.5rem;
+      font-size: 1rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -53,7 +57,7 @@ const SLOT_PICKER_TEMPLATE = `
     .accordion-toggle {
       margin-left: auto;
       transition: transform 0.2s;
-      font-size: 1.2rem;
+      font-size: 0.875rem;
     }
 
     .accordion-header.active .accordion-toggle {
@@ -71,7 +75,7 @@ const SLOT_PICKER_TEMPLATE = `
     }
 
     .slot-picker-content {
-      padding: 2rem;
+      padding: 1rem 0;
       background: white;
       border-radius: 0 0 8px 8px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -79,7 +83,7 @@ const SLOT_PICKER_TEMPLATE = `
 
     h2 {
       color: #2d3748;
-      font-size: 1.5rem;
+      font-size: 1rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -87,7 +91,7 @@ const SLOT_PICKER_TEMPLATE = `
     }
 
     .date-picker {
-      margin-bottom: 2rem;
+      margin-bottom: 1rem;
     }
 
     .date-picker label {
@@ -102,7 +106,7 @@ const SLOT_PICKER_TEMPLATE = `
       padding: 0.75rem;
       border: 2px solid #e2e8f0;
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: 0.875rem;
       transition: border-color 0.2s;
     }
 
@@ -179,7 +183,7 @@ const SLOT_PICKER_TEMPLATE = `
 
     .no-slots {
       text-align: center;
-      padding: 2rem;
+      padding: 1rem;
       color: #a0aec0;
       font-style: italic;
     }
