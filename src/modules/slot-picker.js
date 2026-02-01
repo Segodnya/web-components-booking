@@ -5,6 +5,7 @@
 
 import { bookingApi } from '../services/bookingApi.js';
 import { notification } from './notification.js';
+import { translate, onLanguageChange } from '../i18n.js';
 
 const SLOT_PICKER_TEMPLATE = `
   <style>
@@ -229,7 +230,7 @@ const SLOT_PICKER_TEMPLATE = `
           <line x1="8" y1="2" x2="8" y2="6"></line>
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
-        Step 1: Select Time Slot
+        <span data-i18n="slotPicker.title"></span>
       </h2>
       <span class="accordion-toggle">▼</span>
     </button>
@@ -237,21 +238,21 @@ const SLOT_PICKER_TEMPLATE = `
     <div class="accordion-content active" id="accordionContent">
       <div class="slot-picker-content">
         <div class="date-picker">
-          <label for="date">Select Date:</label>
+          <label for="date" data-i18n="slotPicker.selectDate"></label>
           <input type="date" id="date" class="date-input">
           <div class="date-info" id="dateInfo"></div>
         </div>
 
         <div class="slots-container">
           <div class="slot-grid" id="slotGrid"></div>
-          <div class="no-slots" id="noSlots">No slots available for selected date</div>
+          <div class="no-slots" id="noSlots" data-i18n="slotPicker.noSlots"></div>
         </div>
 
         <div class="slot-info" id="slotInfo">
-          <p><strong>Selected Slot:</strong> <span id="selectedSlotTime"></span></p>
+          <p><strong data-i18n="slotPicker.selectedSlot"></strong> <span id="selectedSlotTime"></span></p>
         </div>
 
-        <button class="refresh-button" id="refreshBtn">Refresh Slots</button>
+        <button class="refresh-button" id="refreshBtn" data-i18n="slotPicker.refresh"></button>
       </div>
     </div>
 `;
@@ -263,6 +264,7 @@ export class SlotPicker extends HTMLElement {
     this.selectedDate = new Date().toISOString().split('T')[0];
     this.selectedSlot = null;
     this.availableDates = new Set();
+    this.unsubscribeLanguageChange = null;
     this.attachShadow({ mode: 'open' });
   }
 
@@ -271,6 +273,27 @@ export class SlotPicker extends HTMLElement {
     await this.loadAvailableDates();
     this.setupEventListeners();
     this.loadSlots();
+    this.translateUI();
+
+    // Listen for language changes
+    this.unsubscribeLanguageChange = onLanguageChange(() => {
+      this.translateUI();
+    });
+  }
+
+  disconnectedCallback() {
+    // Clean up language change listener
+    if (this.unsubscribeLanguageChange) {
+      this.unsubscribeLanguageChange();
+    }
+  }
+
+  translateUI() {
+    // Translate all elements with data-i18n attribute
+    this.shadowRoot.querySelectorAll('[data-i18n]').forEach((element) => {
+      const key = element.getAttribute('data-i18n');
+      element.textContent = translate(key);
+    });
   }
 
   render() {
@@ -306,7 +329,7 @@ export class SlotPicker extends HTMLElement {
 
     // Check if date is in the past
     if (date < today) {
-      dateInfo.textContent = 'Please select today or a future date.';
+      dateInfo.textContent = translate('slotPicker.pastDate');
       dateInfo.style.display = 'block';
       dateInfo.classList.remove('warning');
       return false;
@@ -314,7 +337,7 @@ export class SlotPicker extends HTMLElement {
 
     // Check if date has available slots
     if (!this.availableDates.has(date)) {
-      dateInfo.textContent = 'No available slots for this date. Please select another date.';
+      dateInfo.textContent = translate('slotPicker.noAvailableSlots');
       dateInfo.classList.add('warning');
       dateInfo.style.display = 'block';
       return false;
@@ -344,7 +367,7 @@ export class SlotPicker extends HTMLElement {
       this.renderSlots();
     } catch (error) {
       console.error('Error loading slots:', error);
-      notification.show('Failed to load available slots', 'error');
+      notification.show(translate('notifications.loadSlotsError'), 'error');
     } finally {
       document.getElementById('loading').classList.remove('active');
     }

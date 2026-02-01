@@ -4,6 +4,9 @@ export default defineConfig({
   // Base public path when served in development or production
   base: './',
 
+  // Assure JSON files can be imported
+  assetsInclude: ['**/*.json'],
+
   // Build options
   build: {
     // Output directory
@@ -43,6 +46,8 @@ export default defineConfig({
             return `assets/images/[name]-[hash][extname]`;
           } else if (/\.css$/i.test(assetInfo.name)) {
             return `assets/css/[name]-[hash][extname]`;
+          } else if (/\.json$/i.test(assetInfo.name)) {
+            return `assets/locales/[name]-[hash][extname]`;
           }
           return `assets/[name]-[hash][extname]`;
         },

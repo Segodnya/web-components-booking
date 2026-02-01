@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Booking System</title>
+    <title data-i18n="header.title">Booking System</title>
     <link rel="stylesheet" href="src/styles/global.css" />
   </head>
   <body>
     <div class="container">
       <header>
-        <h1>📅 Booking System</h1>
-        <p>Book your appointment with ease and confidence</p>
+        <h1>📅 <span data-i18n="header.title">Booking System</span></h1>
+        <p data-i18n="header.subtitle">Book your appointment with ease and confidence</p>
       </header>
 
       <main>
@@ -23,14 +23,22 @@
 
       <div class="loading" id="loading">
         <div class="spinner"></div>
-        <p>Loading available slots...</p>
+        <p data-i18n="loading.loadingSlots">Loading available slots...</p>
       </div>
 
       <div class="notification" id="notification"></div>
     </div>
 
     <footer>
-      <p>© 2026 Booking System. All rights reserved.</p>
+      <p data-i18n="footer.copyright">© 2026 Booking System. All rights reserved.</p>
+      <div class="language-switcher">
+        <label for="language-select" data-i18n="language.select">Select language</label>
+        <select id="language-select">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+        </select>
+      </div>
     </footer>
 
     <script type="module" src="src/main.js"></script>

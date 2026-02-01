@@ -5,6 +5,7 @@
 
 import { bookingApi } from '../services/bookingApi.js';
 import { notification } from './notification.js';
+import { translate, onLanguageChange } from '../i18n.js';
 
 const BOOKING_FORM_TEMPLATE = `
   <style>
@@ -229,7 +230,7 @@ const BOOKING_FORM_TEMPLATE = `
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        Step 2: Enter Booking Details
+        <span data-i18n="bookingForm.title"></span>
       </h2>
       <span class="accordion-toggle">▼</span>
     </button>
@@ -238,92 +239,92 @@ const BOOKING_FORM_TEMPLATE = `
       <div class="form-content">
         <form id="bookingFormElement" novalidate>
           <div id="slotStatus" class="no-slot">
-            <p>Please select a time slot first</p>
+            <p data-i18n="bookingForm.pleaseSelectSlot"></p>
           </div>
 
           <div class="form-row">
       <div class="form-group">
-        <label for="firstName" class="required">First Name</label>
+        <label for="firstName" class="required" data-i18n="bookingForm.firstName"></label>
         <input type="text" id="firstName" name="firstName" required
                minlength="2" maxlength="50"
                pattern="^[A-Za-z\\s\\-']+$">
-        <div class="error-message">Please enter a valid first name (2-50 characters, letters only)</div>
+        <div class="error-message" data-i18n="validation.invalidFirstName"></div>
       </div>
 
       <div class="form-group">
-        <label for="lastName" class="required">Last Name</label>
+        <label for="lastName" class="required" data-i18n="bookingForm.lastName"></label>
         <input type="text" id="lastName" name="lastName" required
                minlength="2" maxlength="50"
                pattern="^[A-Za-z\\s\\-']+$">
-        <div class="error-message">Please enter a valid last name (2-50 characters, letters only)</div>
+        <div class="error-message" data-i18n="validation.invalidLastName"></div>
       </div>
     </div>
 
     <div class="form-group">
-      <label for="email" class="required">Email Address</label>
+      <label for="email" class="required" data-i18n="bookingForm.email"></label>
       <input type="email" id="email" name="email" required
              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$">
-      <div class="error-message">Please enter a valid email address</div>
+      <div class="error-message" data-i18n="validation.invalidEmail"></div>
     </div>
 
     <div class="form-group">
-      <label for="phone" class="required">Phone Number</label>
+      <label for="phone" class="required" data-i18n="bookingForm.phone"></label>
       <input type="tel" id="phone" name="phone" required
              pattern="^[\\+]?[0-9\\s\\-\\(\\)]{10,}$"
              placeholder="+1 (555) 123-4567">
-      <div class="error-message">Please enter a valid phone number</div>
+      <div class="error-message" data-i18n="validation.invalidPhone"></div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="serviceType" class="required">Service Type</label>
+        <label for="serviceType" class="required" data-i18n="bookingForm.serviceType"></label>
         <select id="serviceType" name="serviceType" required>
-          <option value="">Select a service</option>
+          <option value="" data-i18n="bookingForm.selectService"></option>
         </select>
-        <div class="error-message">Please select a service type</div>
+        <div class="error-message" data-i18n="validation.selectService"></div>
       </div>
 
       <div class="form-group">
-        <label for="manager" class="required">Manager</label>
+        <label for="manager" class="required" data-i18n="bookingForm.manager"></label>
         <select id="manager" name="manager" required>
-          <option value="">Select a manager</option>
+          <option value="" data-i18n="bookingForm.selectManager"></option>
         </select>
-        <div class="error-message">Please select a manager</div>
+        <div class="error-message" data-i18n="validation.selectManager"></div>
       </div>
     </div>
 
     <div class="form-group">
-      <label for="duration" class="required">Preferred Duration</label>
+      <label for="duration" class="required" data-i18n="bookingForm.duration"></label>
       <div class="radio-group">
         <label class="radio-option">
-          <input type="radio" name="duration" value="30" required> 30 min
+          <input type="radio" name="duration" value="30" required> 30 <span data-i18n="bookingForm.durationMin"></span>
         </label>
         <label class="radio-option">
-          <input type="radio" name="duration" value="60"> 60 min
+          <input type="radio" name="duration" value="60"> 60 <span data-i18n="bookingForm.durationMin"></span>
         </label>
         <label class="radio-option">
-          <input type="radio" name="duration" value="90"> 90 min
+          <input type="radio" name="duration" value="90"> 90 <span data-i18n="bookingForm.durationMin"></span>
         </label>
         <label class="radio-option">
-          <input type="radio" name="duration" value="120"> 120 min
+          <input type="radio" name="duration" value="120"> 120 <span data-i18n="bookingForm.durationMin"></span>
         </label>
       </div>
     </div>
 
     <div class="form-group">
-      <label for="notes">Additional Notes</label>
+      <label for="notes" data-i18n="bookingForm.notes"></label>
       <textarea id="notes" name="notes" rows="4"
                 maxlength="500"
-                placeholder="Any special requirements or notes..."></textarea>
-      <div class="error-message">Maximum 500 characters</div>
+                data-i18n-placeholder="bookingForm.notesPlaceholder"></textarea>
+      <div class="error-message" data-i18n="validation.maxCharacters"></div>
     </div>
 
     <button type="submit" class="submit-button" id="submitBtn" disabled>
-      Confirm Booking
+      <span data-i18n="bookingForm.submit"></span>
     </button>
 
     <div class="form-footer">
-      <p>By booking, you agree to our terms and conditions. All fields marked with * are required.</p>
+      <p data-i18n="bookingForm.footer"></p>
     </div>
         </form>
       </div>
@@ -338,6 +339,7 @@ export class BookingForm extends HTMLElement {
     this.validatedFields = new Set(); // Track fields that have been validated
     this.services = [];
     this.managers = [];
+    this.unsubscribeLanguageChange = null;
     this.attachShadow({ mode: 'open' });
   }
 
@@ -346,6 +348,41 @@ export class BookingForm extends HTMLElement {
     await this.loadFormData();
     this.setupEventListeners();
     this.setupFormValidation();
+    this.translateUI();
+
+    // Listen for language changes
+    this.unsubscribeLanguageChange = onLanguageChange(() => {
+      this.translateUI();
+    });
+  }
+
+  disconnectedCallback() {
+    // Clean up language change listener
+    if (this.unsubscribeLanguageChange) {
+      this.unsubscribeLanguageChange();
+    }
+  }
+
+  translateUI() {
+    // Translate all elements with data-i18n attribute
+    this.shadowRoot.querySelectorAll('[data-i18n]').forEach((element) => {
+      const key = element.getAttribute('data-i18n');
+      element.textContent = translate(key);
+    });
+
+    // Translate placeholders
+    this.shadowRoot.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
+      const key = element.getAttribute('data-i18n-placeholder');
+      element.placeholder = translate(key);
+    });
+
+    // Update submit button text if it's in processing state
+    const submitBtn = this.shadowRoot.getElementById('submitBtn');
+    const currentText = submitBtn.querySelector('span').textContent;
+    const processingText = translate('bookingForm.submitting');
+    if (currentText === processingText || submitBtn.disabled) {
+      // Keep it as is during processing
+    }
   }
 
   render() {
@@ -361,18 +398,18 @@ export class BookingForm extends HTMLElement {
         this.services = servicesResult.data;
         this.populateServices();
       } else {
-        notification.show('Failed to load services', 'error');
+        notification.show(translate('notifications.loadServicesError'), 'error');
       }
 
       if (managersResult.success) {
         this.managers = managersResult.data;
         this.populateManagers();
       } else {
-        notification.show('Failed to load managers', 'error');
+        notification.show(translate('notifications.loadManagersError'), 'error');
       }
     } catch (error) {
       console.error('Error loading form data:', error);
-      notification.show('Failed to load form data', 'error');
+      notification.show(translate('notifications.loadFormDataError'), 'error');
     }
   }
 
@@ -484,7 +521,7 @@ export class BookingForm extends HTMLElement {
       e.preventDefault();
 
       if (!this.validateForm()) {
-        notification.show('Please fix form errors before submitting', 'error');
+        notification.show(translate('notifications.formErrors'), 'error');
         return;
       }
 
@@ -590,21 +627,21 @@ export class BookingForm extends HTMLElement {
     if (!errorMessage) return;
 
     if (field.validity.valueMissing) {
-      errorMessage.textContent = 'This field is required';
+      errorMessage.textContent = translate('validation.required');
     } else if (field.validity.typeMismatch) {
       if (field.type === 'email') {
-        errorMessage.textContent = 'Please enter a valid email address';
+        errorMessage.textContent = translate('validation.invalidEmail');
       }
     } else if (field.validity.patternMismatch) {
       if (field.id === 'phone') {
-        errorMessage.textContent = 'Please enter a valid phone number';
+        errorMessage.textContent = translate('validation.invalidPhone');
       } else if (field.id === 'firstName' || field.id === 'lastName') {
-        errorMessage.textContent = 'Name can only contain letters, spaces, hyphens, and apostrophes';
+        errorMessage.textContent = translate('validation.invalidName');
       }
     } else if (field.validity.tooShort) {
-      errorMessage.textContent = `Minimum length is ${field.minLength} characters`;
+      errorMessage.textContent = translate('validation.minLength', { length: field.minLength });
     } else if (field.validity.tooLong) {
-      errorMessage.textContent = `Maximum length is ${field.maxLength} characters`;
+      errorMessage.textContent = translate('validation.maxLength', { length: field.maxLength });
     } else if (field.validity.customError) {
       errorMessage.textContent = field.validationMessage;
     }
@@ -631,11 +668,11 @@ export class BookingForm extends HTMLElement {
     if (this.selectedSlot) {
       slotStatus.className = 'selected-slot';
       slotStatus.innerHTML = `
-        <p><strong>Selected Slot:</strong> ${this.selectedSlot.date} at ${this.selectedSlot.time}</p>
+        <p><strong>${translate('bookingForm.selectedSlot')}</strong> ${this.selectedSlot.date} at ${this.selectedSlot.time}</p>
       `;
     } else {
       slotStatus.className = 'no-slot';
-      slotStatus.innerHTML = `<p>Please select a time slot first</p>`;
+      slotStatus.innerHTML = `<p>${translate('bookingForm.pleaseSelectSlot')}</p>`;
     }
 
     this.updateSubmitButton();
@@ -668,7 +705,7 @@ export class BookingForm extends HTMLElement {
     try {
       const submitBtn = this.shadowRoot.getElementById('submitBtn');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Processing...';
+      submitBtn.querySelector('span').textContent = translate('bookingForm.submitting');
 
       const bookingData = this.getFormData();
       const result = await bookingApi.submitBooking(bookingData);
@@ -677,15 +714,15 @@ export class BookingForm extends HTMLElement {
         throw new Error(result.error);
       }
 
-      notification.show('Booking confirmed successfully!', 'success');
+      notification.show(translate('notifications.bookingSuccess'), 'success');
       this.resetForm();
     } catch (error) {
       console.error('Booking error:', error);
-      notification.show('Failed to confirm booking. Please try again.', 'error');
+      notification.show(translate('notifications.bookingError'), 'error');
     } finally {
       const submitBtn = this.shadowRoot.getElementById('submitBtn');
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Confirm Booking';
+      submitBtn.querySelector('span').textContent = translate('bookingForm.submit');
     }
   }
 
