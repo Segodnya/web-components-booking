@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Booking System</title>
+    <link rel="stylesheet" href="src/styles/global.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>📅 Booking System</h1>
+        <p>Book your appointment with ease and confidence</p>
+      </header>
+
+      <main>
+        <!-- Slot Picker Component -->
+        <slot-picker id="slotPicker"></slot-picker>
+
+        <!-- Booking Form Component -->
+        <booking-form id="bookingForm"></booking-form>
+      </main>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Loading available slots...</p>
+      </div>
+
+      <div class="notification" id="notification"></div>
+    </div>
+
+    <footer>
+      <p>© 2026 Booking System. All rights reserved.</p>
+    </footer>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

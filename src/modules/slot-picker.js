@@ -1,0 +1,375 @@
+/**
+ * Slot Picker Web Component
+ * Handles time slot selection
+ */
+
+import { bookingApi } from '../services/bookingApi.js';
+import { notification } from './notification.js';
+
+const SLOT_PICKER_TEMPLATE = `
+  <style>
+    :host {
+      display: block;
+    }
+
+    .slot-picker {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      height: 100%;
+    }
+
+    .accordion-header {
+      color: #2d3748;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      transition: background 0.2s;
+      margin: 0;
+      margin-bottom: 0;
+      width: 100%;
+    }
+
+    .accordion-header:hover {
+      background: #edf2f7;
+    }
+
+    .accordion-header.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .accordion-toggle {
+      margin-left: auto;
+      transition: transform 0.2s;
+      font-size: 1.2rem;
+    }
+
+    .accordion-header.active .accordion-toggle {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .accordion-content.active {
+      max-height: 1000px;
+    }
+
+    .slot-picker-content {
+      padding: 2rem;
+      background: white;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #2d3748;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+    }
+
+    .date-picker {
+      margin-bottom: 2rem;
+    }
+
+    .date-picker label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #4a5568;
+      font-weight: 500;
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .date-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .date-input:invalid {
+      border-color: #fc8181;
+    }
+
+    .slots-container {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .slot-button {
+      padding: 0.75rem;
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+      color: #4a5568;
+    }
+
+    .slot-button:hover:not(.booked):not(:disabled) {
+      background: #edf2f7;
+      border-color: #cbd5e0;
+    }
+
+    .slot-button.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .slot-button.booked {
+      background: #fed7d7;
+      color: #9b2c2c;
+      border-color: #fc8181;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .slot-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .no-slots {
+      text-align: center;
+      padding: 2rem;
+      color: #a0aec0;
+      font-style: italic;
+    }
+
+    .refresh-button {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 0.75rem;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .refresh-button:hover:not(:disabled) {
+      background: #3182ce;
+    }
+
+    .refresh-button:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .slot-info {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #ebf8ff;
+      border-radius: 8px;
+      border-left: 4px solid #4299e1;
+      display: none;
+    }
+
+    .slot-info p {
+      margin: 0;
+      color: #2c5282;
+    }
+  </style>
+
+  <div class="slot-picker">
+    <button class="accordion-header active" id="accordionHeader">
+      <h2>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        Step 1: Select Time Slot
+      </h2>
+      <span class="accordion-toggle">▼</span>
+    </button>
+
+    <div class="accordion-content active" id="accordionContent">
+      <div class="slot-picker-content">
+        <div class="date-picker">
+          <label for="date">Select Date:</label>
+          <input type="date" id="date" class="date-input">
+        </div>
+
+        <div class="slots-container">
+          <div class="slot-grid" id="slotGrid"></div>
+          <div class="no-slots" id="noSlots">No slots available for selected date</div>
+        </div>
+
+        <div class="slot-info" id="slotInfo">
+          <p><strong>Selected Slot:</strong> <span id="selectedSlotTime"></span></p>
+        </div>
+
+        <button class="refresh-button" id="refreshBtn">Refresh Slots</button>
+      </div>
+    </div>
+`;
+
+export class SlotPicker extends HTMLElement {
+  constructor() {
+    super();
+    this.slots = [];
+    this.selectedDate = new Date().toISOString().split('T')[0];
+    this.selectedSlot = null;
+    this.attachShadow({ mode: 'open' });
+  }
+
+  connectedCallback() {
+    this.render();
+    this.setupEventListeners();
+    this.loadSlots();
+  }
+
+  render() {
+    this.shadowRoot.innerHTML = SLOT_PICKER_TEMPLATE;
+    const dateInput = this.shadowRoot.getElementById('date');
+    dateInput.value = this.selectedDate;
+    dateInput.min = new Date().toISOString().split('T')[0];
+  }
+
+  async loadSlots() {
+    try {
+      document.getElementById('loading').classList.add('active');
+      const response = await bookingApi.getAvailableSlots(this.selectedDate, 60);
+
+      if (!response.success) {
+        throw new Error(response.error);
+      }
+
+      this.slots = response.data;
+      this.renderSlots();
+    } catch (error) {
+      console.error('Error loading slots:', error);
+      notification.show('Failed to load available slots', 'error');
+    } finally {
+      document.getElementById('loading').classList.remove('active');
+    }
+  }
+
+  renderSlots() {
+    const slotGrid = this.shadowRoot.getElementById('slotGrid');
+    const noSlots = this.shadowRoot.getElementById('noSlots');
+
+    slotGrid.innerHTML = '';
+
+    if (this.slots.length === 0) {
+      noSlots.style.display = 'block';
+      return;
+    }
+
+    noSlots.style.display = 'none';
+
+    this.slots.forEach((slot) => {
+      const button = document.createElement('button');
+      button.className = `slot-button ${slot.booked ? 'booked' : ''}`;
+      button.textContent = slot.time;
+      button.disabled = slot.booked;
+      button.type = 'button';
+
+      if (!slot.booked) {
+        button.addEventListener('click', () => this.selectSlot(slot, button));
+      }
+
+      slotGrid.appendChild(button);
+    });
+  }
+
+  selectSlot(slot, buttonElement) {
+    // Remove previous selection
+    this.shadowRoot.querySelectorAll('.slot-button').forEach((btn) => {
+      btn.classList.remove('selected');
+    });
+
+    // Mark as selected
+    buttonElement.classList.add('selected');
+    this.selectedSlot = slot;
+
+    // Show slot info
+    const slotInfo = this.shadowRoot.getElementById('slotInfo');
+    const selectedSlotTime = this.shadowRoot.getElementById('selectedSlotTime');
+
+    selectedSlotTime.textContent = `${this.selectedDate} at ${slot.time}`;
+    slotInfo.style.display = 'block';
+
+    // Dispatch event to parent
+    this.dispatchEvent(
+      new CustomEvent('slot-selected', {
+        detail: {
+          date: this.selectedDate,
+          time: slot.time,
+          slotId: slot.id,
+        },
+        bubbles: true,
+      }),
+    );
+  }
+
+  setupEventListeners() {
+    const dateInput = this.shadowRoot.getElementById('date');
+    const refreshBtn = this.shadowRoot.getElementById('refreshBtn');
+    const accordionHeader = this.shadowRoot.getElementById('accordionHeader');
+    const accordionContent = this.shadowRoot.getElementById('accordionContent');
+
+    // Accordion header toggle
+    accordionHeader.addEventListener('click', () => {
+      accordionHeader.classList.toggle('active');
+      accordionContent.classList.toggle('active');
+
+      // Emit event when accordion is opened (to close booking form)
+      if (accordionHeader.classList.contains('active')) {
+        this.dispatchEvent(
+          new CustomEvent('step-1-opened', {
+            bubbles: true,
+          }),
+        );
+      }
+    });
+
+    dateInput.addEventListener('change', (e) => {
+      this.selectedDate = e.target.value;
+      this.selectedSlot = null;
+      this.loadSlots();
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      this.loadSlots();
+    });
+  }
+}
+
+customElements.define('slot-picker', SlotPicker);

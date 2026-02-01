@@ -1,0 +1,601 @@
+/**
+ * Booking Form Web Component
+ * Handles booking form submission and validation
+ */
+
+import { bookingApi } from '../services/bookingApi.js';
+import { notification } from './notification.js';
+
+const BOOKING_FORM_TEMPLATE = `
+  <style>
+    :host {
+      display: block;
+    }
+
+    .booking-form {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      height: 100%;
+    }
+
+    h2 {
+      color: #2d3748;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+    }
+
+    .accordion-header {
+      color: #2d3748;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      transition: background 0.2s;
+      margin: 0;
+      margin-bottom: 0;
+      width: 100%;
+    }
+
+    .accordion-header:hover {
+      background: #edf2f7;
+    }
+
+    .accordion-header.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .accordion-toggle {
+      margin-left: auto;
+      transition: transform 0.2s;
+      font-size: 1.2rem;
+    }
+
+    .accordion-header.active .accordion-toggle {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .accordion-content.active {
+      max-height: 2000px;
+    }
+
+    .form-content {
+      padding: 2rem;
+      background: white;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #4a5568;
+      font-weight: 500;
+    }
+
+    .required::after {
+      content: '*';
+      color: #fc8181;
+      margin-left: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    input.error, textarea.error, select.error {
+      border-color: #fc8181;
+    }
+
+    .error-message {
+      color: #fc8181;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .radio-option input[type="radio"] {
+      width: auto;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .submit-button {
+      width: 100%;
+      padding: 1rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 1rem;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      background: #5a67d8;
+    }
+
+    .submit-button:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .form-footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.875rem;
+      color: #718096;
+    }
+
+    .selected-slot {
+      background: #f0fff4;
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid #48bb78;
+      margin-bottom: 1.5rem;
+    }
+
+    .selected-slot p {
+      margin: 0;
+      color: #276749;
+    }
+
+    .no-slot {
+      background: #ebf8ff;
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid #4299e1;
+      margin-bottom: 1.5rem;
+    }
+
+    .no-slot p {
+      margin: 0;
+      color: #2c5282;
+    }
+  </style>
+
+  <div class="booking-form">
+    <button class="accordion-header" id="accordionHeader">
+      <h2>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Step 2: Enter Booking Details
+      </h2>
+      <span class="accordion-toggle">▼</span>
+    </button>
+
+    <div class="accordion-content" id="accordionContent">
+      <div class="form-content">
+        <form id="bookingFormElement" novalidate>
+          <div id="slotStatus" class="no-slot">
+            <p>Please select a time slot first</p>
+          </div>
+
+          <div class="form-row">
+      <div class="form-group">
+        <label for="firstName" class="required">First Name</label>
+        <input type="text" id="firstName" name="firstName" required
+               minlength="2" maxlength="50"
+               pattern="^[A-Za-z\\s\\-']+$">
+        <div class="error-message">Please enter a valid first name (2-50 characters, letters only)</div>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName" class="required">Last Name</label>
+        <input type="text" id="lastName" name="lastName" required
+               minlength="2" maxlength="50"
+               pattern="^[A-Za-z\\s\\-']+$">
+        <div class="error-message">Please enter a valid last name (2-50 characters, letters only)</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email" class="required">Email Address</label>
+      <input type="email" id="email" name="email" required
+             pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$">
+      <div class="error-message">Please enter a valid email address</div>
+    </div>
+
+    <div class="form-group">
+      <label for="phone" class="required">Phone Number</label>
+      <input type="tel" id="phone" name="phone" required
+             pattern="^[\\+]?[0-9\\s\\-\\(\\)]{10,}$"
+             placeholder="+1 (555) 123-4567">
+      <div class="error-message">Please enter a valid phone number</div>
+    </div>
+
+    <div class="form-group">
+      <label for="serviceType" class="required">Service Type</label>
+      <select id="serviceType" name="serviceType" required>
+        <option value="">Select a service</option>
+        <option value="consultation">Consultation</option>
+        <option value="repair">Repair Service</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="installation">Installation</option>
+        <option value="other">Other</option>
+      </select>
+      <div class="error-message">Please select a service type</div>
+    </div>
+
+    <div class="form-group">
+      <label for="duration" class="required">Preferred Duration</label>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="duration" value="30" required> 30 min
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="duration" value="60"> 60 min
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="duration" value="90"> 90 min
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="duration" value="120"> 120 min
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Additional Notes</label>
+      <textarea id="notes" name="notes" rows="4"
+                maxlength="500"
+                placeholder="Any special requirements or notes..."></textarea>
+      <div class="error-message">Maximum 500 characters</div>
+    </div>
+
+    <button type="submit" class="submit-button" id="submitBtn" disabled>
+      Confirm Booking
+    </button>
+
+    <div class="form-footer">
+      <p>By booking, you agree to our terms and conditions. All fields marked with * are required.</p>
+    </div>
+        </form>
+      </div>
+    </div>
+  </div>
+`;
+
+export class BookingForm extends HTMLElement {
+  constructor() {
+    super();
+    this.selectedSlot = null;
+    this.validatedFields = new Set(); // Track fields that have been validated
+    this.attachShadow({ mode: 'open' });
+  }
+
+  connectedCallback() {
+    this.render();
+    this.setupEventListeners();
+    this.setupFormValidation();
+  }
+
+  render() {
+    this.shadowRoot.innerHTML = BOOKING_FORM_TEMPLATE;
+  }
+
+  setupEventListeners() {
+    const form = this.shadowRoot.getElementById('bookingFormElement');
+    const submitBtn = this.shadowRoot.getElementById('submitBtn');
+    const accordionHeader = this.shadowRoot.getElementById('accordionHeader');
+    const accordionContent = this.shadowRoot.getElementById('accordionContent');
+
+    // Accordion header toggle
+    accordionHeader.addEventListener('click', () => {
+      accordionHeader.classList.toggle('active');
+      accordionContent.classList.toggle('active');
+
+      // Emit event when accordion is opened (to close slot picker)
+      if (accordionHeader.classList.contains('active')) {
+        this.dispatchEvent(
+          new CustomEvent('step-2-opened', {
+            bubbles: true,
+          }),
+        );
+      }
+    });
+
+    // Listen for slot selection
+    document.addEventListener('slot-selected', (e) => {
+      this.selectedSlot = e.detail;
+      this.updateSlotStatus();
+
+      // Open the booking form accordion when slot is selected
+      accordionHeader.classList.add('active');
+      accordionContent.classList.add('active');
+    });
+
+    // Listen for step 1 opened event to close this accordion
+    document.addEventListener('step-1-opened', () => {
+      accordionHeader.classList.remove('active');
+      accordionContent.classList.remove('active');
+    });
+
+    // Form submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!this.validateForm()) {
+        notification.show('Please fix form errors before submitting', 'error');
+        return;
+      }
+
+      await this.submitBooking();
+    });
+
+    // Clear error and validate when user changes a field
+    form.addEventListener('input', (e) => {
+      // Mark field as validated so we show errors after user has interacted
+      this.validatedFields.add(e.target);
+      // Clear error immediately when user starts typing
+      this.clearFieldError(e.target);
+      this.updateSubmitButton();
+    });
+
+    form.addEventListener('change', (e) => {
+      // Mark field as validated
+      this.validatedFields.add(e.target);
+      // Validate on change (e.g., for radio buttons, selects)
+      this.validateField(e.target);
+      this.updateSubmitButton();
+    });
+
+    // Validate field when user leaves it (only if they've already interacted with form)
+    form.addEventListener(
+      'blur',
+      (e) => {
+        if (e.target.tagName !== 'FORM' && this.validatedFields.size > 0) {
+          this.validatedFields.add(e.target);
+          this.validateField(e.target);
+        }
+      },
+      true,
+    );
+  }
+
+  setupFormValidation() {
+    const form = this.shadowRoot.getElementById('bookingFormElement');
+
+    form.querySelectorAll('input, select, textarea').forEach((field) => {
+      field.addEventListener('invalid', (e) => {
+        e.preventDefault();
+      });
+    });
+  }
+
+  validateField(field) {
+    const errorMessage = field.nextElementSibling;
+
+    field.setCustomValidity('');
+
+    // Custom validation logic
+    if (field.id === 'phone') {
+      const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
+      if (!phoneRegex.test(field.value.trim())) {
+        field.setCustomValidity('Please enter a valid phone number');
+      }
+    }
+
+    if (field.id === 'firstName' || field.id === 'lastName') {
+      const nameRegex = /^[A-Za-z\s\-']+$/;
+      if (!nameRegex.test(field.value.trim())) {
+        field.setCustomValidity('Name can only contain letters, spaces, hyphens, and apostrophes');
+      }
+    }
+
+    // Only show validation errors if field has been touched/validated
+    if (this.validatedFields.has(field)) {
+      if (field.checkValidity()) {
+        field.classList.remove('error');
+        if (errorMessage) {
+          errorMessage.classList.remove('show');
+        }
+      } else {
+        field.classList.add('error');
+        if (errorMessage) {
+          errorMessage.classList.add('show');
+          this.showCustomError(field);
+        }
+      }
+    } else {
+      // Reset to default style if not yet validated
+      field.classList.remove('error');
+      if (errorMessage) {
+        errorMessage.classList.remove('show');
+      }
+    }
+
+    return field.checkValidity();
+  }
+
+  clearFieldError(field) {
+    const errorMessage = field.nextElementSibling;
+    field.classList.remove('error');
+    if (errorMessage) {
+      errorMessage.classList.remove('show');
+    }
+  }
+
+  showCustomError(field) {
+    const errorMessage = field.nextElementSibling;
+
+    if (!errorMessage) return;
+
+    if (field.validity.valueMissing) {
+      errorMessage.textContent = 'This field is required';
+    } else if (field.validity.typeMismatch) {
+      if (field.type === 'email') {
+        errorMessage.textContent = 'Please enter a valid email address';
+      }
+    } else if (field.validity.patternMismatch) {
+      if (field.id === 'phone') {
+        errorMessage.textContent = 'Please enter a valid phone number';
+      } else if (field.id === 'firstName' || field.id === 'lastName') {
+        errorMessage.textContent = 'Name can only contain letters, spaces, hyphens, and apostrophes';
+      }
+    } else if (field.validity.tooShort) {
+      errorMessage.textContent = `Minimum length is ${field.minLength} characters`;
+    } else if (field.validity.tooLong) {
+      errorMessage.textContent = `Maximum length is ${field.maxLength} characters`;
+    } else if (field.validity.customError) {
+      errorMessage.textContent = field.validationMessage;
+    }
+  }
+
+  validateForm() {
+    const form = this.shadowRoot.getElementById('bookingFormElement');
+    let isValid = true;
+
+    form.querySelectorAll('input, select, textarea').forEach((field) => {
+      // Mark all fields as validated when form is submitted
+      this.validatedFields.add(field);
+      if (!this.validateField(field)) {
+        isValid = false;
+      }
+    });
+
+    return isValid;
+  }
+
+  updateSlotStatus() {
+    const slotStatus = this.shadowRoot.getElementById('slotStatus');
+
+    if (this.selectedSlot) {
+      slotStatus.className = 'selected-slot';
+      slotStatus.innerHTML = `
+        <p><strong>Selected Slot:</strong> ${this.selectedSlot.date} at ${this.selectedSlot.time}</p>
+      `;
+    } else {
+      slotStatus.className = 'no-slot';
+      slotStatus.innerHTML = `<p>Please select a time slot first</p>`;
+    }
+
+    this.updateSubmitButton();
+  }
+
+  updateSubmitButton() {
+    const submitBtn = this.shadowRoot.getElementById('submitBtn');
+    const form = this.shadowRoot.getElementById('bookingFormElement');
+
+    if (this.selectedSlot && form.checkValidity()) {
+      submitBtn.disabled = false;
+    } else {
+      submitBtn.disabled = true;
+    }
+  }
+
+  getFormData() {
+    const form = this.shadowRoot.getElementById('bookingFormElement');
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    return {
+      ...data,
+      slot: this.selectedSlot,
+      bookingDate: new Date().toISOString(),
+    };
+  }
+
+  async submitBooking() {
+    try {
+      const submitBtn = this.shadowRoot.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      const bookingData = this.getFormData();
+      const result = await bookingApi.submitBooking(bookingData);
+
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+
+      notification.show('Booking confirmed successfully!', 'success');
+      this.resetForm();
+    } catch (error) {
+      console.error('Booking error:', error);
+      notification.show('Failed to confirm booking. Please try again.', 'error');
+    } finally {
+      const submitBtn = this.shadowRoot.getElementById('submitBtn');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Confirm Booking';
+    }
+  }
+
+  resetForm() {
+    const form = this.shadowRoot.getElementById('bookingFormElement');
+    form.reset();
+    this.selectedSlot = null;
+    this.validatedFields.clear(); // Clear validation tracking
+    this.updateSlotStatus();
+
+    form.querySelectorAll('input, select, textarea').forEach((field) => {
+      field.classList.remove('error');
+      const errorMsg = field.nextElementSibling;
+      if (errorMsg) {
+        errorMsg.classList.remove('show');
+      }
+    });
+  }
+}
+
+customElements.define('booking-form', BookingForm);

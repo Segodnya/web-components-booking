@@ -1,0 +1,87 @@
+/**
+ * Booking API Data Layer
+ * Handles all booking-related API calls and mock data
+ */
+
+export class BookingApi {
+  constructor() {
+    this.mockDelay = 500; // Simulate network delay
+  }
+
+  /**
+   * Generate mock time slots for a given date
+   */
+  generateMockSlots(date, duration = 60) {
+    const slots = [];
+    const baseHour = 9; // 9 AM
+    const slotsPerHour = 60 / duration;
+    const totalSlots = 8 * slotsPerHour;
+
+    for (let i = 0; i < totalSlots; i++) {
+      const totalMinutes = baseHour * 60 + (i * duration);
+      const hour = Math.floor(totalMinutes / 60);
+      const minute = totalMinutes % 60;
+      const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+
+      slots.push({
+        id: `slot-${date}-${time}`,
+        time,
+        booked: Math.random() > 0.7, // 30% chance of being booked
+        date,
+      });
+    }
+
+    return slots;
+  }
+
+  /**
+   * Fetch available slots for a given date
+   */
+  async getAvailableSlots(date, duration = 60) {
+    await this.delay(this.mockDelay);
+
+    try {
+      const slots = this.generateMockSlots(date, duration);
+      return {
+        success: true,
+        data: slots,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: 'Failed to fetch available slots',
+      };
+    }
+  }
+
+  /**
+   * Submit a booking
+   */
+  async submitBooking(bookingData) {
+    await this.delay(this.mockDelay);
+
+    try {
+      const result = {
+        success: true,
+        bookingId: `BK-${Date.now()}`,
+        message: 'Booking confirmed successfully',
+        data: bookingData,
+      };
+      return result;
+    } catch (error) {
+      return {
+        success: false,
+        error: 'Failed to confirm booking',
+      };
+    }
+  }
+
+  /**
+   * Helper function to simulate network delay
+   */
+  delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+}
+
+export const bookingApi = new BookingApi();
