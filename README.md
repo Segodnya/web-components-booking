@@ -112,8 +112,12 @@ async getAvailableSlots(date, duration = 60) {
 
 ## Future Enhancements
 
+- Add 'Manager' input. 'Manager' and 'Service' fields are hardwired. If user changes service, corresponding manager selects and visa versa.
+- Service duration is corresponding to the selected service. We show variants to the user, but the correct is already selected and others are disabled.
+- User can select only today and future dates in the date picker. Days without slots are unavailable.
+- Implement i18n support. Extract all the texts into separate module. The app should have EN, ES, PT languages. Load only required language bundle, EN as fallback. Add lang switcher in the footer.
 - Add service worker for offline support
 - Implement state management (e.g., Lit's state management)
 - Add end-to-end tests
-- Build with esbuild/webpack for production optimization
+- Build with Vite for production optimization
 - Add TypeScript for type safety
