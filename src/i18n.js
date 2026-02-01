@@ -110,20 +110,6 @@ export function translate(keyPath, replacements = {}) {
 }
 
 /**
- * Get current language
- */
-export function getCurrentLanguage() {
-  return currentLanguage;
-}
-
-/**
- * Get all supported languages
- */
-export function getSupportedLanguages() {
-  return supportedLanguages;
-}
-
-/**
  * Register a listener for language changes
  */
 export function onLanguageChange(callback) {

@@ -1,0 +1,10 @@
+{
+  "entry": ["index.html"],
+  "project": ["src/**/*.{js,jsx}"],
+  "ignore": ["dist/**"],
+  "ignoreBinaries": [],
+  "ignoreExportsUsedInFile": false,
+  "ignoreMembers": ["render"],
+  "vite": true,
+  "webpack": false
+}

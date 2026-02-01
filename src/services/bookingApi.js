@@ -3,7 +3,7 @@
  * Handles all booking-related API calls and mock data
  */
 
-export class BookingApi {
+class BookingApi {
   constructor() {
     this.mockDelay = 500; // Simulate network delay
 
