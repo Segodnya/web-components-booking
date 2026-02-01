@@ -1,84 +1,33 @@
 /**
  * Main Application Entry Point
- * Handles dynamic imports and hydration
+ * Initializes Preact app and i18n
  */
+import { render } from 'preact';
+import { initI18n } from './i18n.js';
+import { App } from './components/App.jsx';
 
-import { initI18n, setLanguage, translate } from './i18n.js';
-
-// Dynamic imports with error handling
+// Initialize application
 async function initializeApp() {
   try {
     // Initialize i18n first
     await initI18n();
 
-    // Import modules
-    const { NotificationSystem } = await import('./modules/notification.js');
-    await import('./modules/slot-picker.js');
-    await import('./modules/booking-form.js');
+    // Set initial language
+    const preferredLanguage = localStorage.getItem('preferredLanguage') || 'en';
+    document.documentElement.lang = preferredLanguage;
 
-    // Initialize notification system
-    const notification = new NotificationSystem();
+    // Render Preact app
+    render(<App />, document.body);
 
-    // Ensure DOM is ready
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        hydrate();
-      });
-    } else {
-      hydrate();
-    }
-
-    function hydrate() {
-      // Translate all elements with data-i18n attribute
-      translatePage();
-
-      // Setup language switcher
-      setupLanguageSwitcher();
-
-      console.log('✓ App initialized and hydrated');
-    }
+    console.log('✓ App initialized with Preact');
   } catch (error) {
     console.error('Failed to initialize app:', error);
   }
 }
 
-/**
- * Translate all elements in the page with data-i18n attribute
- */
-function translatePage() {
-  document.querySelectorAll('[data-i18n]').forEach((element) => {
-    const key = element.getAttribute('data-i18n');
-    const translation = translate(key);
-
-    // Update text content or title attribute
-    if (element.tagName === 'TITLE') {
-      element.textContent = translation;
-    } else {
-      element.textContent = translation;
-    }
-  });
-}
-
-/**
- * Setup language switcher functionality
- */
-function setupLanguageSwitcher() {
-  const languageSelect = document.getElementById('language-select');
-
-  if (languageSelect) {
-    // Set current language
-    languageSelect.value = localStorage.getItem('preferredLanguage') || 'en';
-
-    // Listen for changes
-    languageSelect.addEventListener('change', async (event) => {
-      await setLanguage(event.target.value);
-      translatePage();
-
-      // Update HTML lang attribute
-      document.documentElement.lang = event.target.value;
-    });
-  }
-}
-
 // Start the app
-initializeApp();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+  initializeApp();
+}

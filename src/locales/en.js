@@ -60,7 +60,4 @@ export default {
   footer: {
     copyright: '© 2026 Booking System. All rights reserved.',
   },
-  language: {
-    select: 'Select language',
-  },
 };

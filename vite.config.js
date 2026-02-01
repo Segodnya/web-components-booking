@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
 
 export default defineConfig({
+  plugins: [preact()],
+
   // Base public path when served in development or production
   // Use the repository name for GitHub Pages, or './' for local/other deployments
   base: process.env.GITHUB_ACTIONS ? '/web-components-booking/' : './',
@@ -83,6 +86,6 @@ export default defineConfig({
 
   // Optimize dependencies
   optimizeDeps: {
-    include: [], // Add dependencies that need pre-bundling
+    include: ['preact', 'preact/hooks'], // Add Preact dependencies
   },
 });

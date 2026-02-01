@@ -3,44 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="header.title">Booking System</title>
+    <title>Booking System</title>
     <link rel="stylesheet" href="src/styles/global.css" />
   </head>
   <body>
-    <div class="container">
-      <header>
-        <h1>📅 <span data-i18n="header.title">Booking System</span></h1>
-        <p data-i18n="header.subtitle">Book your appointment with ease and confidence</p>
-      </header>
-
-      <main>
-        <!-- Slot Picker Component -->
-        <slot-picker id="slotPicker"></slot-picker>
-
-        <!-- Booking Form Component -->
-        <booking-form id="bookingForm"></booking-form>
-      </main>
-
-      <div class="loading" id="loading">
-        <div class="spinner"></div>
-        <p data-i18n="loading.loadingSlots">Loading available slots...</p>
-      </div>
-
-      <div class="notification" id="notification"></div>
-    </div>
-
-    <footer>
-      <p data-i18n="footer.copyright">© 2026 Booking System. All rights reserved.</p>
-      <div class="language-switcher">
-        <label for="language-select" data-i18n="language.select">Select language</label>
-        <select id="language-select">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="pt">Português</option>
-        </select>
-      </div>
-    </footer>
-
-    <script type="module" src="src/main.js"></script>
+    <script type="module" src="src/main.jsx"></script>
   </body>
 </html>

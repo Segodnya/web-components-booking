@@ -60,7 +60,4 @@ export default {
   footer: {
     copyright: '© 2026 Sistema de Reservas. Todos os direitos reservados.',
   },
-  language: {
-    select: 'Selecionar idioma',
-  },
 };

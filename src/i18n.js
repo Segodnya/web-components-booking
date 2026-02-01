@@ -135,7 +135,7 @@ export function onLanguageChange(callback) {
  * Notify all listeners about language change
  */
 function notifyListeners() {
-  listeners.forEach((callback) => callback(currentLanguage, translations));
+  listeners.forEach((callback) => callback(currentLanguage));
 }
 
 /**

@@ -118,6 +118,13 @@ export class BookingApi {
   }
 
   /**
+   * Get available date ranges (alias for getAvailableDates for compatibility)
+   */
+  async getAvailableDateRanges(startDate, endDate, duration = 60) {
+    return this.getAvailableDates(startDate, endDate, duration);
+  }
+
+  /**
    * Submit a booking
    */
   async submitBooking(bookingData) {
