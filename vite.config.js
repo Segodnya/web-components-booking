@@ -39,7 +39,14 @@ export default defineConfig({
       output: {
         // Manual chunks for better code splitting
         manualChunks: {
-          // Separate vendor chunks if needed in future
+          // Vendor chunks
+          'preact-vendor': ['preact', 'preact/hooks', 'preact/compat'],
+          'query-vendor': ['@tanstack/react-query'],
+          'form-vendor': ['react-hook-form'],
+
+          // Feature chunks - lazy loaded components
+          'booking-form': ['src/components/BookingForm.jsx', 'src/components/FormField.jsx'],
+          'slot-picker': ['src/components/SlotPicker.jsx', 'src/components/SlotGrid.jsx'],
         },
 
         // Asset file naming
@@ -86,6 +93,6 @@ export default defineConfig({
 
   // Optimize dependencies
   optimizeDeps: {
-    include: ['preact', 'preact/hooks'], // Add Preact dependencies
+    include: ['preact', 'preact/hooks', 'preact/compat'], // Add Preact dependencies
   },
 });

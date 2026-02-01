@@ -1,12 +1,13 @@
 /**
  * App Root Component
  * Main application component that orchestrates all features
+ * Uses lazy loading to optimize initial bundle size
  */
 import { useState, useEffect } from 'preact/hooks';
 import { useNotification } from '../hooks/useNotification.js';
 import { useLanguage } from '../hooks/useLanguage.js';
-import { SlotPicker } from './SlotPicker.jsx';
-import { BookingForm } from './BookingForm.jsx';
+import { SlotPickerLazy } from './SlotPickerLazy.jsx';
+import { BookingFormLazy } from './BookingFormLazy.jsx';
 import { Notification } from './Notification.jsx';
 import { LoadingSpinner } from './LoadingSpinner.jsx';
 import { LanguageSwitcher } from './LanguageSwitcher.jsx';
@@ -29,17 +30,15 @@ export function App() {
   return (
     <div class="app" style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
       <header>
-        <h1>📅 <span>{translate('header.title')}</span></h1>
+        <h1>
+          📅 <span>{translate('header.title')}</span>
+        </h1>
         <p>{translate('header.subtitle')}</p>
       </header>
 
       <main>
-        <SlotPicker onSlotSelected={setSelectedSlot} />
-        <BookingForm
-          selectedSlot={selectedSlot}
-          onBookingSuccess={handleBookingSuccess}
-          onError={handleError}
-        />
+        <SlotPickerLazy onSlotSelected={setSelectedSlot} />
+        {selectedSlot && <BookingFormLazy selectedSlot={selectedSlot} onBookingSuccess={handleBookingSuccess} onError={handleError} />}
       </main>
 
       <LoadingSpinner loading={isLoading} />
