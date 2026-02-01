@@ -1,96 +1,153 @@
-# Booking System - Refactored Architecture
+# Booking System - Preact & React Hook Form
 
 ## Overview
 
-This booking system using ES6 modules with dynamic imports.
+A booking system built with **Preact** and **React Hook Form** for efficient state management and form validation. Features multi-language support (English, Spanish, Portuguese) with dynamic imports and optimized bundle size.
+
+**Bundle Size**: ~28.7 KB gzipped (up from 13 KB with pure web components)
 
 ## Project Structure
 
 ```txt
 web-components-booking/
-├── index.html                    # Minimal entry point (2KB)
+├── index.html                    # Entry point
 ├── src/
-│   ├── main.js                   # Dynamic imports & app initialization
-│   ├── modules/
-│   │   ├── notification.js       # Notification system (business logic)
-│   │   ├── slot-picker.js        # SlotPicker web component (UI)
-│   │   └── booking-form.js       # BookingForm web component (UI)
+│   ├── main.jsx                  # Preact app initialization
+│   ├── i18n.js                   # i18n setup & configuration
+│   ├── components/
+│   │   ├── App.jsx               # Root app component
+│   │   ├── BookingForm.jsx       # Booking form with react-hook-form
+│   │   ├── SlotPicker.jsx        # Slot selection component
+│   │   ├── SlotGrid.jsx          # Grid display for time slots
+│   │   ├── FormField.jsx         # Form field wrapper
+│   │   ├── Accordion.jsx         # Accordion component
+│   │   ├── Notification.jsx      # Toast notifications
+│   │   ├── LoadingSpinner.jsx    # Loading indicator
+│   │   └── LanguageSwitcher.jsx  # Language selection
+│   ├── hooks/
+│   │   ├── useFormValidation.js  # Form validation hook (react-hook-form)
+│   │   ├── useLanguage.js        # Language/i18n hook
+│   │   ├── useNotification.js    # Notification system hook
+│   │   └── useSlots.js           # Slots management hook
+│   ├── locales/
+│   │   ├── en.js                 # English translations
+│   │   ├── es.js                 # Spanish translations
+│   │   └── pt.js                 # Portuguese translations
 │   ├── services/
-│   │   └── bookingApi.js         # Data access layer (API calls)
+│   │   └── bookingApi.js         # Data access layer (API calls & mock data)
 │   └── styles/
-│       └── global.css            # Global styles & layout
+│       └── global.css            # Global styles
 ```
 
 ## Architecture Overview
 
+### Technology Stack
+
+- **UI Framework**: Preact 10.28.3 (~4 KB gzipped)
+- **Form Management**: React Hook Form 7.71.1 (~9 KB gzipped)
+- **Build Tool**: Vite 7.3.1
+- **Internationalization**: Custom i18n implementation
+- **Module System**: ES6 modules with Vite bundling
+
 ### Separation of Concerns
 
-1. **Presentation Layer** (`modules/`)
-   - `slot-picker.js` - UI component for time slot selection
-   - `booking-form.js` - UI component for booking details form
-   - Uses Shadow DOM for encapsulation
-   - Contains only UI logic (event handling, rendering)
+1. **Presentation Layer** (`components/`)
+   - Preact components with functional/hook-based architecture
+   - `BookingForm.jsx` - Form with react-hook-form validation
+   - `SlotPicker.jsx` - Slot selection interface
+   - Reusable UI components (FormField, Accordion, Notification, etc.)
 
-2. **Business Logic Layer** (`modules/notification.js`)
-   - `notification.js` - Notification system for user feedback
-   - Independent of UI implementation details
-   - Reusable across the application
+2. **State Management** (`hooks/`)
+   - `useFormValidation.js` - React Hook Form integration wrapper
+   - `useLanguage.js` - i18n context and language switching
+   - `useNotification.js` - Toast notification state
+   - `useSlots.js` - Availability slots management
 
 3. **Data Access Layer** (`services/bookingApi.js`)
-   - `bookingApi.js` - All API communication and mock data
+   - All API communication and mock data
    - Abstracts data operations from UI components
-   - Easy to replace with real API calls
+   - Easy to replace with real API endpoints
 
-4. **Styling** (`styles/global.css`)
-   - Separated from JavaScript
+4. **Internationalization** (`locales/` & `i18n.js`)
+   - Multi-language support (EN, ES, PT)
+   - Dynamic language switching
+   - Persistent language preference
+
+5. **Styling** (`styles/global.css`)
    - Global styles applied via link tag
-   - Component styles encapsulated in Shadow DOM
+   - BEM-inspired naming conventions
+   - Responsive design with flexbox/grid
 
-### Performance Improvements
+### Bundle Size Breakdown
 
-✅ **Reduced Initial Load**: ~2KB (index.html only)
-✅ **Dynamic Imports**: Components loaded on demand via `src/main.js`
-✅ **Code Splitting**: Each module is independent and can be cached separately
-✅ **Hydration**: App initializes after DOM is ready
+Previous web components only approach was ~13 KB, but lacked form validation framework and structured state management.
 
 ## Features
 
-### 1. Mock Data Integration
+### 1. Form Validation with React Hook Form
 
-- All API calls replaced with mock data
-- No external API dependencies
-- Network delay simulated (500ms) for realistic testing
-- Easy to switch to real API by updating `src/services/bookingApi.js`
+- Industry-standard form validation library
+- Minimal re-renders through performance optimization
+- Built-in error handling and field-level validation
+- Real-time validation feedback
+- Support for complex validation rules
 
-### 2. Dynamic Module Loading
-
-```javascript
-// main.js handles all imports
-async function initializeApp() {
-  const { NotificationSystem } = await import('./modules/notification.js');
-  await import('./modules/slot-picker.js');
-  await import('./modules/booking-form.js');
-}
+```jsx
+const { register, handleSubmit, errors, watch } = useFormValidation(initialValues);
 ```
 
-### 3. Web Components
+### 2. Multi-Language Support (i18n)
 
-- Uses native Web Components for encapsulation
-- Shadow DOM prevents style pollution
-- Custom events for inter-component communication
-- No external framework dependencies
+- Dynamic language switching without page reload
+- Support for English, Spanish, and Portuguese
+- Persistent language preference (localStorage)
+- Translation key-based architecture
+- Easy to add new languages
+
+### 3. Component-Based Architecture
+
+- Preact functional components with hooks
+- Composable, reusable UI components
+- Custom hooks for state management logic
+- Clear separation between UI and business logic
+
+### 4. Mock Data Integration
+
+- All API calls replaced with mock data in `bookingApi.js`
+- Network delay simulated (500ms) for realistic testing
+- Easy to switch to real API by updating service layer
+- No external dependencies for data in development
+
+### 5. Professional UX
+
+- Real-time slot availability display
+- Responsive booking form with validation
+- Toast notifications for user feedback
+- Loading states and spinners
+- Accordion sections for organization
 
 ## Usage
 
 ### For Development
 
-1. Open `index.html` in a modern browser
-2. Components dynamically load via ES6 modules
-3. Check browser console for initialization logs
+```bash
+npm install
+npm run dev
+```
+
+Vite will start a development server at `http://localhost:5173` with hot module reloading.
+
+### To Build for Production
+
+```bash
+npm run build
+```
+
+Vite optimizes the bundle with code splitting and minification. Output is in the `dist/` directory.
 
 ### To Integrate Real API
 
-Update `src/services/bookingApi.js`:
+Update [src/services/bookingApi.js](src/services/bookingApi.js):
 
 ```javascript
 async getAvailableSlots(date, duration = 60) {
@@ -104,15 +161,29 @@ async getAvailableSlots(date, duration = 60) {
 }
 ```
 
+### To Add a New Language
+
+1. Create a new locale file in `src/locales/fr.js`
+2. Export translations following the existing structure
+3. Update `src/i18n.js` to include the new language
+4. The language will be available in the language switcher
+
 ## Browser Support
 
-- Modern browsers with ES6 module support
-- Chrome 67+, Firefox 63+, Safari 10.1+ (partial: Supports "Autonomous custom elements" but not "Customized built-in elements"), Edge 79+
-- Web Components native support (Shadow DOM, Custom Elements)
+- Modern browsers with ES6+ support
+- Requires dynamic `import()` support
 
-## Future Enhancements
+## Trade-offs: Web Components vs Preact + React Hook Form
 
-- Add service worker for offline support
-- Implement state management (e.g., Lit's state management)
-- Add end-to-end tests
-- Add TypeScript for type safety
+| Aspect | Web Components Only | Preact + React Hook Form |
+| --- | --- | --- |
+| Bundle Size | ~13 KB | ~28.7 KB |
+| Initial Load | Faster | Moderate |
+| Developer Experience | Minimal boilerplate | Rich ecosystem, excellent DX |
+| Form Validation | Manual | Automatic with RHF |
+| State Management | Event-based | Hook-based (cleaner) |
+| Learning Curve | Lower | Higher |
+| Scalability | Limited | Excellent for complex apps |
+| Framework Flexibility | Native browser APIs | React ecosystem tools |
+
+**Decision**: The Preact + React Hook Form approach was chosen for better developer experience, built-in form validation, and structured state management—trading some bundle size for maintainability and feature completeness.

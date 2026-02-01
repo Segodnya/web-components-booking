@@ -6,30 +6,27 @@ export function FormField({
   label,
   name,
   type = 'text',
-  value,
   error,
-  touched,
   required,
-  onChange,
-  onBlur,
   placeholder,
   pattern,
   minLength,
   maxLength,
   options,
   disabled,
+  registration,
+  value, // For display-only fields
 }) {
-  const showError = touched && error;
+  const showError = !!error;
   const isSelect = type === 'select';
   const isTextarea = type === 'textarea';
+  const isDisplayOnly = disabled && !registration;
 
   const baseProps = {
     name,
-    value,
-    onChange,
-    onBlur,
     disabled,
     class: showError ? 'error' : '',
+    ...registration,
   };
 
   let input;
@@ -45,24 +42,12 @@ export function FormField({
       </select>
     );
   } else if (isTextarea) {
-    input = (
-      <textarea
-        {...baseProps}
-        placeholder={placeholder}
-        maxLength={maxLength}
-      />
-    );
+    input = <textarea {...baseProps} placeholder={placeholder} maxLength={maxLength} />;
+  } else if (isDisplayOnly) {
+    // Display-only field (e.g., calculated duration)
+    input = <input {...baseProps} type="text" value={value} readOnly />;
   } else {
-    input = (
-      <input
-        {...baseProps}
-        type={type}
-        placeholder={placeholder}
-        pattern={pattern}
-        minLength={minLength}
-        maxLength={maxLength}
-      />
-    );
+    input = <input {...baseProps} type={type} placeholder={placeholder} pattern={pattern} minLength={minLength} maxLength={maxLength} />;
   }
 
   return (

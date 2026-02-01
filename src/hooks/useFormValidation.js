@@ -1,114 +1,86 @@
 /**
  * useFormValidation Hook
- * Handles form validation logic
+ * Handles form validation logic with react-hook-form
  */
-import { useState, useCallback } from 'preact/hooks';
+import { useForm } from 'react-hook-form';
 import { translate } from '../i18n.js';
 
-const validators = {
-  firstName: (value) => {
-    if (!value) return translate('validation.required');
-    if (!/^[A-Za-z\s\-']+$/.test(value) || value.length < 2 || value.length > 50) {
-      return translate('validation.invalidFirstName');
-    }
-    return '';
+const validationRules = {
+  firstName: {
+    required: translate('validation.required'),
+    validate: (value) => {
+      if (!/^[A-Za-z\s\-']+$/.test(value) || value.length < 2 || value.length > 50) {
+        return translate('validation.invalidFirstName');
+      }
+      return true;
+    },
   },
-  lastName: (value) => {
-    if (!value) return translate('validation.required');
-    if (!/^[A-Za-z\s\-']+$/.test(value) || value.length < 2 || value.length > 50) {
-      return translate('validation.invalidLastName');
-    }
-    return '';
+  lastName: {
+    required: translate('validation.required'),
+    validate: (value) => {
+      if (!/^[A-Za-z\s\-']+$/.test(value) || value.length < 2 || value.length > 50) {
+        return translate('validation.invalidLastName');
+      }
+      return true;
+    },
   },
-  email: (value) => {
-    if (!value) return translate('validation.required');
-    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value)) {
-      return translate('validation.invalidEmail');
-    }
-    return '';
+  email: {
+    required: translate('validation.required'),
+    validate: (value) => {
+      if (!/^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/i.test(value)) {
+        return translate('validation.invalidEmail');
+      }
+      return true;
+    },
   },
-  phone: (value) => {
-    if (!value) return translate('validation.required');
-    if (!/^[\+]?[0-9\s\-\(\)]{10,}$/.test(value)) {
-      return translate('validation.invalidPhone');
-    }
-    return '';
+  phone: {
+    required: translate('validation.required'),
+    validate: (value) => {
+      if (!/^[\+]?[0-9\s\-\(\)]{10,}$/.test(value)) {
+        return translate('validation.invalidPhone');
+      }
+      return true;
+    },
   },
-  serviceType: (value) => {
-    if (!value) return translate('validation.selectService');
-    return '';
+  serviceType: {
+    required: translate('validation.selectService'),
   },
-  manager: (value) => {
-    if (!value) return translate('validation.selectManager');
-    return '';
+  manager: {
+    required: translate('validation.selectManager'),
   },
-  notes: (value) => {
-    if (value && value.length > 500) {
-      return translate('validation.maxCharacters');
-    }
-    return '';
+  notes: {
+    validate: (value) => {
+      if (value && value.length > 500) {
+        return translate('validation.maxCharacters');
+      }
+      return true;
+    },
   },
 };
 
 export function useFormValidation(initialValues = {}) {
-  const [values, setValues] = useState(initialValues);
-  const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
-
-  const validate = useCallback((fieldName, value) => {
-    const validator = validators[fieldName];
-    return validator ? validator(value) : '';
-  }, []);
-
-  const validateAll = useCallback(() => {
-    const newErrors = {};
-    Object.keys(values).forEach((key) => {
-      const error = validate(key, values[key]);
-      if (error) {
-        newErrors[key] = error;
-      }
-    });
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  }, [values, validate]);
-
-  const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
-    
-    if (touched[name]) {
-      const error = validate(name, value);
-      setErrors((prev) => ({
-        ...prev,
-        [name]: error,
-      }));
-    }
-  }, [touched, validate]);
-
-  const handleBlur = useCallback((e) => {
-    const { name, value } = e.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
-    const error = validate(name, value);
-    setErrors((prev) => ({
-      ...prev,
-      [name]: error,
-    }));
-  }, [validate]);
-
-  const reset = useCallback(() => {
-    setValues(initialValues);
-    setErrors({});
-    setTouched({});
-  }, [initialValues]);
+  const {
+    register,
+    handleSubmit: handleSubmitRhf,
+    formState: { errors, isSubmitting },
+    reset,
+    watch,
+    getValues,
+    setValue,
+  } = useForm({
+    mode: 'onBlur',
+    defaultValues: initialValues,
+  });
 
   return {
-    values,
-    setValues,
+    register,
+    handleSubmit: handleSubmitRhf,
     errors,
-    touched,
-    handleChange,
-    handleBlur,
-    validateAll,
+    isSubmitting,
     reset,
+    watch,
+    getValues,
+    setValue,
+    validationRules,
   };
 }
