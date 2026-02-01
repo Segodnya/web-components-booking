@@ -1,0 +1,82 @@
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  // Base public path when served in development or production
+  base: './',
+
+  // Build options
+  build: {
+    // Output directory
+    outDir: 'dist',
+
+    // Generate sourcemaps for production debugging
+    sourcemap: true,
+
+    // Minify using terser for better compression
+    minify: 'terser',
+
+    // Terser options for optimization
+    terserOptions: {
+      compress: {
+        drop_console: true, // Remove console.log in production
+        drop_debugger: true,
+        pure_funcs: ['console.log', 'console.info', 'console.debug'], // Remove specific console methods
+      },
+    },
+
+    // Chunk size warning limit (in kbs)
+    chunkSizeWarningLimit: 500,
+
+    // Rollup options
+    rollupOptions: {
+      output: {
+        // Manual chunks for better code splitting
+        manualChunks: {
+          // Separate vendor chunks if needed in future
+        },
+
+        // Asset file naming
+        assetFileNames: (assetInfo) => {
+          const info = assetInfo.name.split('.');
+          const ext = info[info.length - 1];
+          if (/\.(png|jpe?g|svg|gif|tiff|bmp|ico)$/i.test(assetInfo.name)) {
+            return `assets/images/[name]-[hash][extname]`;
+          } else if (/\.css$/i.test(assetInfo.name)) {
+            return `assets/css/[name]-[hash][extname]`;
+          }
+          return `assets/[name]-[hash][extname]`;
+        },
+
+        // Chunk file naming
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+
+        // Entry file naming
+        entryFileNames: 'assets/js/[name]-[hash].js',
+      },
+    },
+
+    // Target browsers
+    target: 'es2015',
+
+    // Enable CSS code splitting
+    cssCodeSplit: true,
+  },
+
+  // Server options for development
+  server: {
+    port: 5173,
+    open: true, // Auto-open browser
+    cors: true,
+  },
+
+  // Preview server options (for production build preview)
+  preview: {
+    port: 4173,
+    open: true,
+  },
+
+  // Optimize dependencies
+  optimizeDeps: {
+    include: [], // Add dependencies that need pre-bundling
+  },
+});

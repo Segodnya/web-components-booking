@@ -116,5 +116,4 @@ async getAvailableSlots(date, duration = 60) {
 - Add service worker for offline support
 - Implement state management (e.g., Lit's state management)
 - Add end-to-end tests
-- Build with Vite for production optimization
 - Add TypeScript for type safety
