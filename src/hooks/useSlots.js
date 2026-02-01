@@ -1,32 +1,34 @@
 /**
  * useSlots Hook
- * Manages slot loading and selection state
+ * Manages slot loading and selection state using TanStack Query
  */
-import { useState, useEffect } from 'preact/hooks';
+import { useState } from 'preact/hooks';
+import { useQuery } from '@tanstack/react-query';
 import { bookingApi } from '../services/bookingApi.js';
 
 export function useSlots(duration = 60) {
-  const [slots, setSlots] = useState([]);
   const [selectedSlot, setSelectedSlot] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [date, setDate] = useState(null);
 
-  const loadSlots = async (date) => {
-    if (!date) return;
-    setLoading(true);
-    setError(null);
-    try {
+  const {
+    data: slots = [],
+    isLoading: loading,
+    error,
+  } = useQuery({
+    queryKey: ['slots', date, duration],
+    queryFn: async () => {
+      if (!date) return [];
       const result = await bookingApi.getAvailableSlots(date, duration);
-      if (result.success) {
-        setSlots(result.data);
-      } else {
-        setError(result.error);
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to fetch slots');
       }
-    } catch (err) {
-      setError('Failed to load slots');
-    } finally {
-      setLoading(false);
-    }
+      return result.data;
+    },
+    enabled: !!date, // Only run query when date is set
+  });
+
+  const loadSlots = (newDate) => {
+    setDate(newDate);
   };
 
   return {
@@ -34,7 +36,7 @@ export function useSlots(duration = 60) {
     selectedSlot,
     setSelectedSlot,
     loading,
-    error,
+    error: error?.message || null,
     loadSlots,
   };
 }

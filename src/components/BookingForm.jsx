@@ -1,13 +1,16 @@
 /**
  * Booking Form Component
- * Handles booking form submission and validation
+ * Handles booking form submission and validation with TanStack Query
  */
-import { useState, useEffect } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { useFormValidation } from '../hooks/useFormValidation.js';
 import { useLanguage } from '../hooks/useLanguage.js';
-import { bookingApi } from '../services/bookingApi.js';
+import { useServices } from '../hooks/useServices.js';
+import { useManagers } from '../hooks/useManagers.js';
+import { useBooking } from '../hooks/useBooking.js';
 import { Accordion } from './Accordion.jsx';
 import { FormField } from './FormField.jsx';
+import { useState } from 'preact/hooks';
 
 const USER_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
 
@@ -23,21 +26,28 @@ const initialValues = {
 };
 
 export function BookingForm({ selectedSlot, onBookingSuccess, onError }) {
-  const [services, setServices] = useState([]);
-  const [managers, setManagers] = useState([]);
   const [filteredManagers, setFilteredManagers] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
-  const [loadingServices, setLoadingServices] = useState(false);
-  const { translate } = useLanguage(); // Subscribe to language changes
+  const { translate } = useLanguage();
+  const { services, loading: loadingServices, error: servicesError } = useServices();
+  const { managers, error: managersError } = useManagers();
+  const { submitBooking, isSubmitting, error: bookingError, reset: resetBooking } = useBooking();
 
   const { register, handleSubmit, errors, watch, getValues, setValue, reset, validationRules } = useFormValidation(initialValues);
 
   const watchedServiceType = watch('serviceType');
 
-  // Load services and managers on mount
+  // Handle services and managers errors
   useEffect(() => {
-    loadFormData();
-  }, []);
+    if (servicesError) {
+      onError(translate('notifications.loadServicesError'));
+    }
+  }, [servicesError, onError, translate]);
+
+  useEffect(() => {
+    if (managersError) {
+      onError(translate('notifications.loadManagersError'));
+    }
+  }, [managersError, onError, translate]);
 
   // Update duration when service changes
   useEffect(() => {
@@ -53,56 +63,30 @@ export function BookingForm({ selectedSlot, onBookingSuccess, onError }) {
     }
   }, [watchedServiceType, services, managers, setValue]);
 
-  const loadFormData = async () => {
-    setLoadingServices(true);
-    try {
-      const servicesResult = await bookingApi.getServices();
-      const managersResult = await bookingApi.getManagers();
-
-      if (servicesResult.success) {
-        setServices(servicesResult.data);
-      } else {
-        onError(translate('notifications.loadServicesError'));
-      }
-
-      if (managersResult.success) {
-        setManagers(managersResult.data);
-      } else {
-        onError(translate('notifications.loadManagersError'));
-      }
-    } catch (error) {
-      onError(translate('notifications.loadFormDataError'));
-    } finally {
-      setLoadingServices(false);
-    }
-  };
-
-  const onSubmit = async (data) => {
+  const onSubmit = (data) => {
     if (!selectedSlot) {
       onError(translate('bookingForm.pleaseSelectSlot'));
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const result = await bookingApi.submitBooking({
+    submitBooking(
+      {
         ...data,
         slotId: selectedSlot.id,
         date: selectedSlot.date,
         time: selectedSlot.time,
-      });
-
-      if (result.success) {
-        onBookingSuccess(translate('notifications.bookingSuccess'));
-        reset();
-      } else {
-        onError(result.error || translate('notifications.bookingError'));
-      }
-    } catch (error) {
-      onError(translate('notifications.bookingError'));
-    } finally {
-      setSubmitting(false);
-    }
+      },
+      {
+        onSuccess: () => {
+          onBookingSuccess(translate('notifications.bookingSuccess'));
+          reset();
+          resetBooking();
+        },
+        onError: (error) => {
+          onError(error.message || translate('notifications.bookingError'));
+        },
+      },
+    );
   };
 
   return (
@@ -212,8 +196,8 @@ export function BookingForm({ selectedSlot, onBookingSuccess, onError }) {
           maxLength={500}
         />
 
-        <button type="submit" class="submit-button" disabled={submitting || !selectedSlot || loadingServices}>
-          {submitting ? translate('bookingForm.submitting') : translate('bookingForm.submit')}
+        <button type="submit" class="submit-button" disabled={isSubmitting || !selectedSlot || loadingServices}>
+          {isSubmitting ? translate('bookingForm.submitting') : translate('bookingForm.submit')}
         </button>
 
         <div class="form-footer">{translate('bookingForm.footer')}</div>
